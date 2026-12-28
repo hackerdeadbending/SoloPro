@@ -1,0 +1,54 @@
+// Canonical public paths are shared by the build and client-side navigation.
+export const SITE_ORIGIN = 'https://solopro.vercel.app';
+
+export const publicPages = {
+  '/': {
+    title: 'SoloPro — Financial Workspace for Freelancers & Self-Employed',
+    description: 'Track income, expenses, profit, clients and optional tax reserves in one workspace for freelancers and self-employed professionals.'
+  },
+  '/features': {
+    title: 'Freelancer Business & Finance Tools | SoloPro',
+    description: 'Explore SoloPro tools for income and expense tracking, profit, estimated tax reserves, client organization and reports.'
+  },
+  '/pricing': {
+    title: 'Free & Premium Plans | SoloPro',
+    description: 'Explore the free SoloPro workspace, optional Premium subscription and referral benefits. Check current prices and features in the app.'
+  },
+  '/faq': {
+    title: 'Frequently Asked Questions | SoloPro',
+    description: 'Find answers to common questions about SoloPro, its business tracking features, account access and intended use.'
+  },
+  '/resources': {
+    title: 'Financial Organization Guides for Freelancers | SoloPro',
+    description: 'Read practical educational guides on financial organization for freelancers and independent professionals.'
+  },
+  '/about': {
+    title: 'About SoloPro | Tools for Independent Work',
+    description: 'Learn why SoloPro was created and how it helps people who work independently keep their business finances organized.'
+  },
+  '/contact': {
+    title: 'Contact & Product Support | SoloPro',
+    description: 'Get in touch with SoloPro about product questions, bugs, feedback or partnership enquiries through the app’s support channel.'
+  },
+  '/terms': {
+    title: 'Terms of Service | SoloPro',
+    description: 'SoloPro terms of service.'
+  },
+  '/privacy': {
+    title: 'Privacy Policy | SoloPro',
+    description: 'SoloPro privacy policy.'
+  },
+  '/cookies': {
+    title: 'Cookies | SoloPro',
+    description: 'Information about cookies on SoloPro.'
+  }
+};
+
+export function seoForPath(pathname) {
+  const path = (pathname || '/').replace(/\/+$/, '').toLowerCase() || '/';
+  const page = Object.hasOwn(publicPages, path) ? publicPages[path] : null;
+  if (page) return {...page, canonical: SITE_ORIGIN + path, robots: 'index,follow'};
+  // Preserve all workspace/deep-link routes while excluding guest and account UI
+  // from search. noindex is not a substitute for authentication.
+  return {title: 'SoloPro Workspace', description: 'SoloPro business workspace.', canonical: null, robots: 'noindex,follow'};
+}

@@ -1,8 +1,48 @@
 {
   "rewrites": [
     {
-      "source": "/((?!api/|src/|@vite/|@react-refresh|node_modules/).*)",
+      "source": "/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/features",
+      "destination": "/features.html"
+    },
+    {
+      "source": "/pricing",
+      "destination": "/pricing.html"
+    },
+    {
+      "source": "/faq",
+      "destination": "/faq.html"
+    },
+    {
+      "source": "/resources",
+      "destination": "/resources.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/cookies",
+      "destination": "/cookies.html"
+    },
+    {
+      "source": "/((?!api/|src/|@vite/|@react-refresh|node_modules/).*)",
+      "destination": "/workspace.html"
     }
   ]
 }
