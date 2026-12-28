@@ -44,12 +44,34 @@ for(const path of ['/app','/earnings','/clients','/tax','/referral','/smart-mess
 }
 assert.equal(seoForPath('/features/').canonical,SITE_ORIGIN+'/features');
 assert.equal(seoForPath('/FEATURES').canonical,SITE_ORIGIN+'/features');
-assert.equal(config.rewrites.at(-1).destination,'/workspace.html');
-const excluded=new RegExp('^'+config.rewrites.at(-1).source+'$');
-assert(!excluded.test('/api/telegram'));
-assert(!excluded.test('/src/main.jsx'));
-assert(!excluded.test('/@vite/client'));
-for(const file of ['robots.txt','sitemap.xml','google69b85c451b4ab7e3.html','ads.txt','favicon.svg','icons.svg']) {
+// A finite allowlist keeps existing deep links while making unknown URLs
+// unmatched at the hosting layer (Vercel returns its actual 404 status).
+const appRoutes = ['/app','/earnings','/clients','/tax','/referral','/smart-messages','/premium','/settings','/admin'];
+assert.equal(config.trailingSlash, false);
+assert.deepEqual(config.rewrites.map(rule=>rule.source).sort(),[...expected,...appRoutes].sort());
+for(const path of appRoutes) assert(config.rewrites.some(rule=>rule.source===path && rule.destination==='/workspace.html'));
+assert(config.rewrites.every(rule=>!/[()*+?]/.test(rule.source)));
+const routesFromApp = (await read('src/App.jsx')).matchAll(/<Route path="([^"]+)"/g);
+const declaredAppPaths = [...new Set([...routesFromApp].map(match=>match[1]).filter(path=>path!=='*'))];
+assert.deepEqual(declaredAppPaths.sort(),[...expected,...appRoutes].sort(),'All literal React routes are mapped');
+const routeFor = url => {
+  const path = new URL(url,SITE_ORIGIN).pathname.replace(/\/+$/,'').toLowerCase() || '/';
+  return config.rewrites.find(rule=>rule.source===path)?.destination;
+};
+// Query strings and fragments are not route selectors. These are current
+// referral, Supabase recovery, Stripe and Smart Messages return links.
+for(const url of ['/?ref=synthetic','/#type=recovery&access_token=synthetic','/#access_token=synthetic&type=signup']) assert.equal(routeFor(url),'/index.html');
+for(const url of ['/premium?checkout=success&session_id=synthetic','/premium/?checkout=cancelled','/smart-messages?smartMessage=synthetic','/app/','/CLIENTS']) assert.equal(routeFor(url),'/workspace.html');
+assert.equal(routeFor('/features/'),'/features.html');
+for(const path of ['/seo-check-nonexistent-20261228','/clients/missing','/constructor','/features/else','/api/telegram','/api/stripe-webhook','/src/main.jsx','/@vite/client','/assets/synthetic.js','/robots.txt','/sitemap.xml','/google69b85c451b4ab7e3.html','/404.html']) assert.equal(routeFor(path),undefined,path+' has no SPA rewrite');
+const notFound=await read('dist/404.html');
+assert(notFound.includes('name="robots" content="noindex,follow"'));
+assert(notFound.includes('<h1>Page not found</h1>'));
+assert(!notFound.includes('rel="canonical"'));
+assert(!notFound.includes('id="root"'));
+assert(notFound.includes('href="/"'));
+assert(notFound.includes('href="/app"'));
+for(const file of ['robots.txt','sitemap.xml','google69b85c451b4ab7e3.html','ads.txt','favicon.svg','icons.svg','404.html']) {
   assert.equal(await read('dist/'+file),await read('public/'+file),file+' unchanged');
 }
-console.log('PASS: 10 distinct titles/descriptions/canonicals, 7 visible initial headings, noindex workspace, assets/API exclusions, preserved sitemap/verification.');
+console.log('PASS: 10 distinct titles/descriptions/canonicals, 7 visible initial headings, noindex workspace, all known routes & callback URLs mapped, unknown and API/static paths unmatched, custom 404, preserved sitemap/verification.');

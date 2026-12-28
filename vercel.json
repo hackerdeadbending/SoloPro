@@ -41,8 +41,41 @@
       "destination": "/cookies.html"
     },
     {
-      "source": "/((?!api/|src/|@vite/|@react-refresh|node_modules/).*)",
+      "source": "/app",
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/earnings",
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/clients",
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/tax",
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/referral",
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/smart-messages",
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/premium",
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/settings",
+      "destination": "/workspace.html"
+    },
+    {
+      "source": "/admin",
       "destination": "/workspace.html"
     }
-  ]
+  ],
+  "trailingSlash": false
 }
