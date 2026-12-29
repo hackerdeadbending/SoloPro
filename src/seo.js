@@ -3,8 +3,8 @@ export const SITE_ORIGIN = 'https://solopro.vercel.app';
 
 export const publicPages = {
   '/': {
-    title: 'SoloPro — Financial Workspace for Freelancers & Self-Employed',
-    description: 'Track income, expenses, profit, clients and optional tax reserves in one workspace for freelancers and self-employed professionals.'
+    title: 'SoloPro — Free Freelance Income & Expense Tracker',
+    description: 'Free income and expense tracking for freelancers and self-employed professionals. Organize clients, estimate profit and tax reserves, and manage your business.'
   },
   '/features': {
     title: 'Freelancer Business & Finance Tools | SoloPro',

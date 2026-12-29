@@ -44,6 +44,7 @@ function htmlForPath(path) {
   html = replaceOne(html, /<meta property="og:description" content="[^"]*"\s*\/?>/, '<meta property="og:description" content="'+escape(seo.description)+'">');
   html = replaceOne(html, /<meta name="robots" content="[^"]*"\s*\/?>/, '<meta name="robots" content="'+seo.robots+'">');
   html = replaceOne(html, /<link rel="canonical" href="[^"]*"\s*\/?>/, seo.canonical ? '<link rel="canonical" href="'+seo.canonical+'"><meta property="og:url" content="'+seo.canonical+'">' : '');
+  if(path !== '/') html = html.replace(/<script[^>]*id="website-identity"[^>]*>[\s\S]*?<\/script>/, '');
   if (Object.hasOwn(initialContent,path)) {
     const body = '<div id="root"><div class="seo-initial" style="max-width:980px;margin:0 auto;padding:24px;color:#f5f7fb;background:#121214;line-height:1.55;font-family:system-ui,sans-serif"><header><strong>SoloPro</strong>' + nav + '</header><main>' + initialContent[path] + '</main></div></div>';
     html = replaceOne(html, /<div id="root"><\/div>/, body);

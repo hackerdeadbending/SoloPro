@@ -33,6 +33,15 @@ for(const [path,key] of Object.entries(initialHeadings)) {
   assert(html.includes('href="/app"'));
   assert(!/useragent|googlebot/i.test(html));
 }
+const home=await read('dist/index.html');
+assert(home.includes('rel="icon" type="image/png" sizes="96x96" href="/favicon.png"'));
+assert(home.includes('rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"'));
+const identity=JSON.parse(home.match(/<script[^>]*id="website-identity"[^>]*>([\s\S]*?)<\/script>/)[1]);
+assert.deepEqual(identity,{ '@context':'https://schema.org','@type':'WebSite',name:'SoloPro',alternateName:'solopro.vercel.app',url:SITE_ORIGIN+'/' });
+assert(!((await read('dist/features.html')).includes('id="website-identity"')));
+const png=await readFile('dist/favicon.png');
+assert.equal(png.readUInt32BE(16),96);assert.equal(png.readUInt32BE(20),96);
+for(const icon of ['favicon.png','apple-touch-icon.png','favicon.ico'])assert.deepEqual(await readFile('dist/'+icon),await readFile('public/'+icon));
 const workspace=await read('dist/workspace.html');
 assert(workspace.includes('name="robots" content="noindex,follow"'));
 assert(!workspace.includes('rel="canonical"'));
