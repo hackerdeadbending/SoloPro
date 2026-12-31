@@ -1,6 +1,6 @@
 import {Link} from 'react-router-dom';
 import {useState} from 'react';
-import {growthCopy,calculateProfit} from '../growth.js';
+import {growthCopy,calculateProfit,calculatorLocale} from '../growth.js';
 import Layout from '../components/Layout';
 import Dashboard from './Dashboard';
 import {useApp} from '../context/AppState';
@@ -106,14 +106,14 @@ export function Pricing(){
   const free=['publicIncome','publicExpense','publicProfit','publicTax','publicClients','publicReports'];
   const premium=['advancedAnalytics','clientIntelligence','smartClientMessages','smartBusinessAssistant','taxAssistant','allStylesUnlocked','noAds'];
   return <Shell><section className="public-section">
-    <div className="public-kicker">{t('publicPlans')}</div><h1>{t('publicPlansHero')}</h1><p>{g.pricingLead}</p>
+    <div className="public-kicker">{t('publicPlans')}</div><h1>{g.pricingTitle}</h1><p>{g.pricingLead}</p>
     <div className="public-pricing-grid">
-      <article className="public-plan"><h2>{t('publicFree')}</h2><div className="public-price">$0 <small>{g.freeForever}</small></div><p>{t('publicFreeText')}</p><ul>{free.map(key=><li key={key}>{t(key)}</li>)}</ul><Link className="public-btn secondary" to="/app">{g.freeCTA}</Link></article>
-      <article className="public-plan premium"><h2>{t('publicPremium')}</h2><div className="public-price">$8.99 <small>USD {g.perMonth}</small></div><p>{t('publicPremiumText')}</p><ul>{premium.map(key=><li key={key}>{t(key)}</li>)}</ul><p>{g.trialNote}</p><Link className="public-btn primary" to="/premium">{g.premiumCTA}</Link></article>
+      <article className="public-plan"><h2>{g.freeTitle}</h2><div className="public-price">$0 <small>{g.freeForever}</small></div><p>{g.freePlanText}</p><ul>{free.map(key=><li key={key}>{t(key)}</li>)}</ul><Link className="public-btn secondary" to="/app">{g.freeCTA}</Link></article>
+      <article className="public-plan premium"><h2>{g.premiumTitle}</h2><div className="public-price">$8.99 <small>USD {g.perMonth}</small></div><p>{g.premiumPlanText}</p><ul>{premium.map(key=><li key={key}>{t(key)}</li>)}</ul><p>{g.trialNote}</p><Link className="public-btn primary" to="/premium">{g.premiumCTA}</Link></article>
     </div>
     <p className="public-note">{g.pricingNote}</p>
     <aside className="public-referral"><div><h2>{g.referralTitle}</h2><p>{g.referralDetails}</p></div><Link className="public-btn secondary" to="/referral">{g.referralCTA}</Link></aside>
-    <div className="public-prose"><h2>{t('publicBeforeSubscribe')}</h2><p>{t('publicBeforeSubscribeText')}</p></div>
+    <div className="public-prose"><h2>{g.beforeSubscribe}</h2><p>{g.subscribeDisclaimer}</p></div>
   </section></Shell>
 }
 
@@ -125,7 +125,7 @@ export function ProfitCalculator(){
   const app=useApp(); const g=growthCopy(app.language);
   const [income,setIncome]=useState(''); const [expense,setExpense]=useState(''); const [rate,setRate]=useState('0'); const [currency,setCurrency]=useState('USD');
   const result=calculateProfit(income,expense,rate);
-  const money=n=>new Intl.NumberFormat(undefined,{style:'currency',currency}).format(n);
+  const money=n=>new Intl.NumberFormat(calculatorLocale(app.language),{style:'currency',currency}).format(n);
   return <Shell><section className="public-section public-heading-compact">
     <div className="public-kicker">SoloPro</div><h1>{g.calculatorTitle}</h1><p>{g.calculatorIntro}</p>
     <div className="public-calc">

@@ -31,7 +31,7 @@ for (const path of expected) {
 const initialHeadings={'/':'publicHero','/features':'publicFeatureHero','/pricing':'publicPlansHero','/faq':'publicFAQTitle','/resources':'publicResourcesTitle','/about':'publicAboutTitle','/contact':'publicContactTitle'};
 for(const [path,key] of Object.entries(initialHeadings)) {
   const html=await read('dist/'+(path==='/'?'index':path.slice(1))+'.html');
-  assert(html.includes('<h1>'+t(key)+'</h1>'));
+  assert(html.includes('<h1>'+(path==='/pricing'?growthCopy('English').pricingTitle:t(key))+'</h1>'));
   assert(html.includes('href="/features"'));
   assert(html.includes('href="/app"'));
   assert(!/useragent|googlebot/i.test(html));
@@ -45,6 +45,8 @@ const pricing=await read('dist/pricing.html');
 for(const term of ['$0','$8.99','href="/premium"','href="/app"','7 genuinely new users']) assert(pricing.includes(term));
 const social=await readFile('dist/social/solopro-card.png');
 assert.equal(social.readUInt32BE(16),1200);assert.equal(social.readUInt32BE(20),630);
+assert.equal(growthCopy('Italian').freeTitle,'Gratuito');
+assert.equal(growthCopy('Italian').premiumTitle,'Premium');
 assert.deepEqual(calculateProfit(3000,650,20),{profit:2350,reserve:470,available:1880});
 assert.deepEqual(calculateProfit(100,300,50),{profit:-200,reserve:0,available:-200});
 assert.deepEqual(calculateProfit(100,0,500),{profit:100,reserve:100,available:0});
