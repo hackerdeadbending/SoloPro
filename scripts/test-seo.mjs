@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile,access} from 'node:fs/promises';
 import {publicPages,seoForPath,SITE_ORIGIN} from '../src/seo.js';
 import {createTranslator} from '../src/i18n.js';
+import {growthCopy,calculateProfit} from '../src/growth.js';
 const t=createTranslator('English');
 const read = file=>readFile(file,'utf8');
 const config=JSON.parse(await read('vercel.json'));
@@ -20,6 +21,8 @@ for (const path of expected) {
   assert(html.includes('name="robots" content="index,follow"'));
   assert(html.includes('name="google-site-verification" content="rdq4g49LP1gsseZr4aKetYDsH8ZraK7GdXllO5AXKms"'));
   assert(config.rewrites.some(rule=>rule.source===path && rule.destination==='/'+local));
+  assert(html.includes('property="og:image" content="https://solopro.vercel.app/social/solopro-card.png"'));
+  assert(html.includes('name="twitter:card" content="summary_large_image"'));
   assert(!titles.has(page.title));
   assert(!descriptions.has(page.description));
   titles.add(page.title);descriptions.add(page.description);
@@ -34,6 +37,19 @@ for(const [path,key] of Object.entries(initialHeadings)) {
   assert(!/useragent|googlebot/i.test(html));
 }
 const home=await read('dist/index.html');
+const calculator=await read('dist/profit-calculator.html');
+assert(calculator.includes('<h1>'+growthCopy('English').calculatorTitle+'</h1>'));
+assert(home.includes('href="/profit-calculator"'));
+assert((await read('dist/resources.html')).includes('href="/profit-calculator"'));
+const pricing=await read('dist/pricing.html');
+for(const term of ['$0','$8.99','href="/premium"','href="/app"','7 genuinely new users']) assert(pricing.includes(term));
+const social=await readFile('dist/social/solopro-card.png');
+assert.equal(social.readUInt32BE(16),1200);assert.equal(social.readUInt32BE(20),630);
+assert.deepEqual(calculateProfit(3000,650,20),{profit:2350,reserve:470,available:1880});
+assert.deepEqual(calculateProfit(100,300,50),{profit:-200,reserve:0,available:-200});
+assert.deepEqual(calculateProfit(100,0,500),{profit:100,reserve:100,available:0});
+assert.deepEqual(calculateProfit('','x',-5),{profit:0,reserve:0,available:0});
+assert.deepEqual(calculateProfit(25.15,10.10,25),{profit:15.05,reserve:3.76,available:11.29});
 assert(home.includes('rel="icon" type="image/png" sizes="96x96" href="/favicon.png"'));
 assert(home.includes('rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"'));
 const identity=JSON.parse(home.match(/<script[^>]*id="website-identity"[^>]*>([\s\S]*?)<\/script>/)[1]);
@@ -46,6 +62,7 @@ const workspace=await read('dist/workspace.html');
 assert(workspace.includes('name="robots" content="noindex,follow"'));
 assert(!workspace.includes('rel="canonical"'));
 assert(!workspace.includes('property="og:url"'));
+assert(!workspace.includes('property="og:image"'));
 assert(workspace.includes('<div id="root"></div>'));
 for(const path of ['/app','/earnings','/clients','/tax','/referral','/smart-messages','/premium','/settings','/admin','/not-a-real-page','/features.html','/constructor']) {
   assert.equal(seoForPath(path).robots,'noindex,follow');
@@ -83,4 +100,4 @@ assert(notFound.includes('href="/app"'));
 for(const file of ['robots.txt','sitemap.xml','google69b85c451b4ab7e3.html','ads.txt','favicon.svg','icons.svg','404.html']) {
   assert.equal(await read('dist/'+file),await read('public/'+file),file+' unchanged');
 }
-console.log('PASS: 10 distinct titles/descriptions/canonicals, 7 visible initial headings, noindex workspace, all known routes & callback URLs mapped, unknown and API/static paths unmatched, custom 404, preserved sitemap/verification.');
+console.log('PASS: 11 distinct titles/descriptions/canonicals, public first-paint headings, calculator and social previews, noindex workspace, all known routes & callback URLs mapped, unknown and API/static paths unmatched, custom 404, preserved sitemap/verification.');

@@ -12,7 +12,7 @@ export const publicPages = {
   },
   '/pricing': {
     title: 'Free & Premium Plans | SoloPro',
-    description: 'Explore the free SoloPro workspace, optional Premium subscription and referral benefits. Check current prices and features in the app.'
+    description: 'Compare SoloPro Free and Premium, see the monthly USD reference price, client tools, Smart Messages trial and referral rewards.'
   },
   '/faq': {
     title: 'Frequently Asked Questions | SoloPro',
@@ -21,6 +21,10 @@ export const publicPages = {
   '/resources': {
     title: 'Financial Organization Guides for Freelancers | SoloPro',
     description: 'Read practical educational guides on financial organization for freelancers and independent professionals.'
+  },
+  '/profit-calculator': {
+    title: 'Free Freelance Profit Calculator | SoloPro',
+    description: 'Calculate freelance profit from your income and business expenses, with an optional planning reserve. Free calculator, no account needed.'
   },
   '/about': {
     title: 'About SoloPro | Tools for Independent Work',
