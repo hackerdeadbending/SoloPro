@@ -14,7 +14,6 @@ const COPY={
   referral:['First look at Referrals','You opened your referral area for the first time.'],
   premium:['First look at Premium','You opened Premium for the first time.'],
   settings:['First look at Settings','You opened your settings for the first time.'],
-  notifications:['First look at Notifications','You opened Notifications for the first time.'],
   clientAdded:['First client','You added your first client.'],
   serviceAdded:['First service','You recorded your first service.'],
   incomeAdded:['First income','You added your first additional income.'],
@@ -29,7 +28,6 @@ const COPY={
   referral:['Перший перегляд Рефералів','Ви відкрили реферальний розділ.'],
   premium:['Перший перегляд Premium','Ви вперше відкрили Premium.'],
   settings:['Перший перегляд Налаштувань','Ви вперше відкрили налаштування.'],
-  notifications:['Перший перегляд Сповіщень','Ви вперше відкрили сповіщення.'],
   clientAdded:['Перший клієнт','Ви додали свого першого клієнта.'],
   serviceAdded:['Перша послуга','Ви записали свою першу послугу.'],
   incomeAdded:['Перший дохід','Ви додали свій перший додатковий дохід.'],
@@ -44,7 +42,6 @@ const COPY={
   referral:['Prima visita ai Referral','Hai aperto l’area referral.'],
   premium:['Prima visita a Premium','Hai aperto Premium per la prima volta.'],
   settings:['Prima visita alle Impostazioni','Hai aperto le impostazioni per la prima volta.'],
-  notifications:['Prima visita alle Notifiche','Hai aperto le notifiche per la prima volta.'],
   clientAdded:['Primo cliente','Hai aggiunto il tuo primo cliente.'],
   serviceAdded:['Primo servizio','Hai registrato il tuo primo servizio.'],
   incomeAdded:['Prima entrata','Hai aggiunto la tua prima entrata aggiuntiva.'],
@@ -66,12 +63,11 @@ const ROUTES={
  '/tax':'tax',
  '/referral':'referral',
  '/premium':'premium',
- '/settings':'settings',
- '/smart-messages':'notifications'
+ '/settings':'settings'
 };
 
 const ICONS={
- firstLogin:'👋',dashboard:'▦',earnings:'↗',clients:'♙',tax:'▤',referral:'↗',premium:'✦',settings:'⚙',notifications:'♢',
+ firstLogin:'👋',dashboard:'▦',earnings:'↗',clients:'♙',tax:'▤',referral:'↗',premium:'✦',settings:'⚙',
  clientAdded:'♙',serviceAdded:'✦',incomeAdded:'↗',expenseAdded:'↘'
 };
 

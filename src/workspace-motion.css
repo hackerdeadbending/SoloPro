@@ -1,0 +1,12 @@
+/* Short entry and tactile interaction motion, no perpetual movement. */
+@keyframes workspace-entry{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes workspace-card-entry{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.workspace-route-motion{animation:workspace-entry .28s cubic-bezier(.2,.8,.2,1) backwards}
+.workspace-route-motion .page>.page-top{animation:workspace-card-entry .34s cubic-bezier(.2,.8,.2,1) backwards}
+.workspace-route-motion .planner-overview>.panel,.workspace-route-motion .planner-scenario{animation:workspace-card-entry .34s cubic-bezier(.2,.8,.2,1) backwards}
+.workspace-route-motion .planner-overview>.panel:nth-child(2),.workspace-route-motion .planner-scenario:nth-child(2){animation-delay:.045s}
+.workspace-route-motion .planner-scenario:nth-child(3){animation-delay:.09s}
+.sidebar .nav-link,.mobile-drawer .nav-link{transition:background .19s ease,color .19s ease,box-shadow .19s ease}
+.workspace-route-motion button:not(:disabled),.workspace-route-motion a.primary,.workspace-route-motion a.ghost-btn{transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}
+.workspace-route-motion button:not(:disabled):active,.workspace-route-motion a.primary:active,.workspace-route-motion a.ghost-btn:active{transform:scale(.985)}
+@media(prefers-reduced-motion:reduce){.workspace-route-motion,.workspace-route-motion .page>.page-top,.workspace-route-motion .planner-overview>.panel,.workspace-route-motion .planner-scenario{animation:none!important;transform:none!important}.workspace-route-motion button,.workspace-route-motion a.primary,.workspace-route-motion a.ghost-btn,.sidebar .nav-link,.mobile-drawer .nav-link{transition:none!important}}

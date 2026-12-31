@@ -1,38 +1,40 @@
-import {useMemo,useState} from 'react';
+import {useMemo} from 'react';
 import {useApp,currencyCodeFor} from '../context/AppState';
 import Icon from './Icon';
 import {createTranslator} from '../i18n';
+import {plannerCopy} from '../planner-copy.js';
 
 export default function PremiumInsights(){
  const app=useApp();
  const t=createTranslator(app.language);
- const [clientId,setClientId]=useState('');
- const [messageType,setMessageType]=useState('followup');
- const [copied,setCopied]=useState(false);
+ const plan=plannerCopy(app.language);
  const money=n=>new Intl.NumberFormat(app.country.locale,{style:'currency',currency:currencyCodeFor(app.country),maximumFractionDigits:2}).format(Number(n)||0);
  const services=app.services||[];
  const monthServices=app.monthlyServices||[];
  const clients=app.clients||[];
+ const customIncome=Array.isArray(app.financialIncome)?app.financialIncome:[];
+ const customExpenses=Array.isArray(app.financialExpenses)?app.financialExpenses:[];
  const insights=useMemo(()=>{
   const now=new Date();
-  const startOfMonth=new Date(now.getFullYear(),now.getMonth(),1);
   const revenue=Number(app.totals?.gross||0);
   const net=Number(app.totals?.net||0);
   const tax=Number(app.totals?.tax||0);
   const previousStart=new Date(now.getFullYear(),now.getMonth()-1,1);
   const previousEnd=new Date(now.getFullYear(),now.getMonth(),1);
   const previousServices=services.filter(s=>{const d=new Date(s.date);return d>=previousStart&&d<previousEnd;});
-  const previousRevenue=previousServices.reduce((sum,s)=>sum+Number(s.amount||0),0);
-  const previousAvg=previousServices.length?previousRevenue/previousServices.length:0;
-  const avg=monthServices.length?revenue/monthServices.length:0;
+  const previousServiceRevenue=previousServices.reduce((sum,s)=>sum+Number(s.amount||0),0);
+  const previousRevenue=previousServiceRevenue+customIncome.filter(x=>{const d=new Date(x.date);return d>=previousStart&&d<previousEnd;}).reduce((sum,x)=>sum+Number(x.amount||0),0);
+  const previousAvg=previousServices.length?previousServiceRevenue/previousServices.length:0;
+  const avg=monthServices.length?monthServices.reduce((sum,s)=>sum+Number(s.amount||0),0)/monthServices.length:0;
   const change=previousRevenue?((revenue-previousRevenue)/previousRevenue)*100:null;
   const avgChange=previousAvg?((avg-previousAvg)/previousAvg)*100:null;
   const monthly=Array.from({length:6},(_,index)=>{
    const d=new Date(now.getFullYear(),now.getMonth()-(5-index),1);
    const rows=services.filter(s=>{const x=new Date(s.date);return x.getMonth()===d.getMonth()&&x.getFullYear()===d.getFullYear();});
-   const gross=rows.reduce((sum,s)=>sum+Number(s.amount||0),0);
-   const materials=rows.reduce((sum,s)=>sum+Number(s.materials||0),0);
-   const reserve=gross*Number(app.country?.reserve||0);
+   const inBucket=x=>{const z=new Date(x.date);return z.getFullYear()===d.getFullYear()&&z.getMonth()===d.getMonth();};
+   const gross=rows.reduce((sum,s)=>sum+Number(s.amount||0),0)+customIncome.filter(inBucket).reduce((sum,x)=>sum+Number(x.amount||0),0);
+   const materials=rows.reduce((sum,s)=>sum+Number(s.materialCost||0)+Number(s.extraExpense||0),0)+customExpenses.filter(inBucket).reduce((sum,x)=>sum+Number(x.amount||0),0);
+   const reserve=app.taxMode==='reserve'?Math.max(0,gross-materials)*Number(app.taxRate||0):0;
    return {label:d.toLocaleDateString(app.country.locale,{month:'short'}),gross,materials,reserve,net:gross-materials-reserve,count:rows.length};
   });
   const serviceStats=Object.entries(monthServices.reduce((acc,s)=>{
@@ -48,7 +50,7 @@ export default function PremiumInsights(){
   const dormant=clientStats.filter(c=>c.last&&((Date.now()-c.last.getTime())/86400000)>=45).sort((a,b)=>b.total-a.total);
   const top=[...clientStats].sort((a,b)=>b.total-a.total)[0];
   const highestService=serviceStats[0];
-  const expenseTotal=Number(app.totals?.materials||0)+Number(app.totals?.expenses||0);
+  const expenseTotal=Number(app.totals?.expenses||0);
   const expenseRatio=revenue?expenseTotal/revenue:0;
   const recommendations=[];
   if(!revenue) recommendations.push(t('recRecordFirst'));
@@ -59,24 +61,17 @@ export default function PremiumInsights(){
   if(highestService) recommendations.push(t('recStrongest').replace('{name}',highestService.name).replace('{amount}',money(highestService.total)));
   if(!recommendations.length) recommendations.push(t('recSteady'));
   return {revenue,net,tax,change,avg,avgChange,monthly,serviceStats,clientStats,dormant,top,highestService,expenseRatio,recommendations};
- },[app.totals,app.services,app.clients,app.country,monthServices,app.language]);
- const selected=insights.clientStats.find(c=>c.id===clientId);
- const message=selected?({
-  followup:t('smartFollowupTemplate').replace('{name}',selected.name).replace('{service}',selected.rows[0]?.service||t('appointment')),
-  reminder:t('smartReminderTemplate').replace('{name}',selected.name),
-  thankyou:t('smartThankyouTemplate').replace('{name}',selected.name),
-  rebook:t('smartRebookTemplate').replace('{name}',selected.name)
- }[messageType]||'') : '';
+ },[app.totals,app.services,app.clients,app.country,monthServices,app.language,app.financialIncome,app.financialExpenses,app.taxMode,app.taxRate]);
  const numberStyle={display:'block',minHeight:20,width:'100%',minWidth:0,whiteSpace:'normal',fontVariantNumeric:'tabular-nums',fontFeatureSettings:'"tnum"',letterSpacing:'-.1px',lineHeight:1.35,overflowWrap:'anywhere'};
  const trendStyle={fontVariantNumeric:'tabular-nums',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',minWidth:0,width:'100%'};
  if(!app.premiumActive) return null;
  return <section className="panel premium-insights">
-  <div className="panel-head"><div><div className="eyebrow">{t('premiumIntelligence')}</div><h2>{t('smartBusinessInsights')}</h2><p>{t('smartBusinessInsightsSub')}</p></div><Icon name="spark" size={21}/></div>
+  <div className="panel-head"><div><div className="eyebrow">{t('premiumIntelligence')}</div><h2>{plan.businessReview}</h2><p>{plan.nextSteps}</p></div><Icon name="spark" size={21}/></div>
   <div className="premium-insights-grid">
    <article className="feature-card"><div className="feature-icon"><Icon name="chart" size={20}/></div><h3>{t('profitIntelligence')}</h3><p>{insights.change===null?t('buildFirstMonth'):t('revenueVsLast').replace('{pct}',Math.abs(insights.change).toFixed(0)).replace('{dir}',insights.change>=0?t('higher'):t('lower'))}</p><strong>{money(insights.net)} {t('estimatedNet')}</strong></article>
    <article className="feature-card"><div className="feature-icon"><Icon name="users" size={20}/></div><h3>{t('clientIntelligence')}</h3><p>{insights.dormant.length?t('dormantReady').replace('{n}',String(insights.dormant.length)):t('noDormantClients')}</p>{insights.top&&<strong>{t('topClient')}: {insights.top.name} · {money(insights.top.total)}</strong>}</article>
-   <article className="feature-card"><div className="feature-icon"><Icon name="spark" size={20}/></div><h3>{t('businessAlerts')}</h3><p>{insights.revenue===0?t('recordServiceSignals'):insights.avg?t('currentAvgService').replace('{amount}',money(insights.avg)):t('keepRecordingSignals')}</p><strong>{monthServices.length} {t('servicesThisMonth')}</strong></article>
-   <article className="feature-card"><div className="feature-icon"><Icon name="file" size={20}/></div><h3>{t('taxAssistant')}</h3><p>{t('planningReserveNote')}</p><strong>{money(insights.tax)} {t('estimatedReserve')} · {Math.round(Number(app.country?.reserve||0)*100)}%</strong></article>
+   <article className="feature-card"><div className="feature-icon"><Icon name="spark" size={20}/></div><h3>{plan.businessActivity}</h3><p>{insights.revenue===0?t('recordServicesCompare'):insights.avg?t('currentAvgService').replace('{amount}',money(insights.avg)):t('recordServicesCompare')}</p><strong>{monthServices.length} {t('servicesThisMonth')}</strong></article>
+   <article className="feature-card"><div className="feature-icon"><Icon name="file" size={20}/></div><h3>{t('taxAssistant')}</h3><p>{t('planningReserveNote')}</p><strong>{money(insights.tax)} {t('estimatedReserve')} · {Math.round(Number(app.taxMode==='reserve'?app.taxRate:0)*100)}%</strong></article>
   </div>
 
   <div className="premium-message-tool">
@@ -90,7 +85,7 @@ export default function PremiumInsights(){
   </div>
 
   <div className="premium-message-tool">
-   <div><div className="eyebrow">{t('smartBusinessAssistant')}</div><h3>{t('yourNextBestMoves')}</h3><p>{t('recommendationsSub')}</p></div>
+   <div><div className="eyebrow">{plan.businessReview}</div><h3>{t('yourNextBestMoves')}</h3><p>{t('recommendationsSub')}</p></div>
    <div className="premium-insights-grid">
     {insights.recommendations.slice(0,4).map((item,index)=><article className="feature-card" key={index}><div className="feature-icon"><Icon name="spark" size={20}/></div><p>{item}</p></article>)}
    </div>

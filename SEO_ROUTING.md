@@ -10,8 +10,7 @@ arbitrary URLs. Unknown URLs without a matching file or API function get
 Vercel's HTTP 404 response with the built `404.html` page.
 `trailingSlash: false` normalizes otherwise equivalent page URLs.
 Authentication recovery and referral URLs use the homepage; Stripe
-returns use `/premium`; Smart Messages links use query parameters on
-`/smart-messages`. Their paths remain in the allowlist. The exact existing
+returns use `/premium`; financial plans use `/planning`. The workspace paths remain in the allowlist. The exact existing
 API and static-file URLs are not changed.
 
 When adding a React route, decide whether it is public/indexable or

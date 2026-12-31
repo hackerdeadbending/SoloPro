@@ -9,7 +9,7 @@ export default async function handler(req,res){
  try{
   const user=await authenticate(req);if(!user)return res.status(401).json({error:'Authentication required.'});
   const owner=String(user.email||'').trim().toLowerCase()===OWNER_EMAIL;
-  const rows=await supabase(`/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=id,email,full_name,premium_active,premium_until,stripe_customer_id,referral_code,referral_verified_count,discount_rewards_used,role,is_admin,smart_messages_trial_started_at`);
+  const rows=await supabase(`/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=id,email,full_name,premium_active,premium_until,stripe_customer_id,referral_code,referral_verified_count,discount_rewards_used,role,is_admin`);
   let profile=rows?.[0]||null;
   if(profile&&!String(profile.referral_code||'').trim()){const referralCode=makeReferralCode();await supabase(`/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({referral_code:referralCode})});profile={...profile,referral_code:referralCode};}
   const until=profile?.premium_until?Date.parse(profile.premium_until):NaN;

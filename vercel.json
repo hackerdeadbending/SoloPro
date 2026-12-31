@@ -77,7 +77,7 @@
       "destination": "/workspace.html"
     },
     {
-      "source": "/smart-messages",
+      "source": "/planning",
       "destination": "/workspace.html"
     },
     {
@@ -93,5 +93,12 @@
       "destination": "/workspace.html"
     }
   ],
-  "trailingSlash": false
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/smart-messages",
+      "destination": "/planning",
+      "permanent": true
+    }
+  ]
 }

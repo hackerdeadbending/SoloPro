@@ -6,11 +6,13 @@ import {publicPages, seoForPath} from '../src/seo.js';
 import {createTranslator} from '../src/i18n.js';
 import {growthCopy} from '../src/growth.js';
 import {guides,templatePath} from '../src/guides.js';
+import {plannerCopy} from '../src/planner-copy.js';
 
 const output = resolve(process.argv[2] || 'dist');
 const original = await readFile(join(output, 'index.html'), 'utf8');
 const t = createTranslator('English');
 const g = growthCopy('English');
+const plan = plannerCopy('English');
 const escape = text => String(text).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const tr = key => escape(t(key));
 const p = key => '<p>' + tr(key) + '</p>';
@@ -32,7 +34,7 @@ const nav = '<nav aria-label="Public pages">' + [['/','backToSoloPro'],['/featur
 const initialContent = {
   '/': heading('publicHero') + p('publicHeroText') + gp(g.noAccount) + gh2(g.exampleLabel) + gp(g.example + ': ' + g.revenue + ' $3,000; ' + g.expenses + ' $650; ' + g.profitBefore + ' $2,350.') + gp(g.formula) + growthLink('/profit-calculator',g.calculatorLink) + h2('publicEverything') + p('publicEveryday') + features + h2('publicBuilt') + p('publicBuilt1') + p('publicBuilt2') + p('publicDisclaimer'),
   '/features': heading('publicFeatureHero') + p('publicFeatureIntro') + features + h2('publicWorkflow') + p('publicWorkflowText') + p('publicWorkflowEnd'),
-  '/pricing': gheading(g.pricingTitle) + gp(g.pricingLead) + gh2(g.freeTitle + ' — $0') + gp(g.freePlanText) + '<ul>' + ['publicIncome','publicExpense','publicProfit','publicTax','publicClients','publicReports'].map(k=>'<li>'+tr(k)+'</li>').join('') + '</ul>' + growthLink('/app',g.freeCTA) + gh2(g.premiumTitle+' — $8.99 USD '+g.perMonth) + gp(g.premiumPlanText) + '<ul>' + ['advancedAnalytics','clientIntelligence','smartClientMessages','smartBusinessAssistant','taxAssistant','allStylesUnlocked','noAds'].map(k=>'<li>'+tr(k)+'</li>').join('') + '</ul>' + gp(g.trialNote) + growthLink('/premium',g.premiumCTA) + gp(g.pricingNote) + gh2(g.referralTitle) + gp(g.referralDetails) + growthLink('/referral',g.referralCTA) + gh2(g.beforeSubscribe) + gp(g.subscribeDisclaimer),
+  '/pricing': gheading(g.pricingTitle) + gp(g.pricingLead) + gh2(g.freeTitle + ' — $0') + gp(g.freePlanText) + '<ul>' + ['publicIncome','publicExpense','publicProfit','publicTax','publicClients','publicReports'].map(k=>'<li>'+tr(k)+'</li>').join('') + '<li>'+escape(plan.free)+'</li></ul>' + growthLink('/app',g.freeCTA) + gh2(g.premiumTitle+' — $8.99 USD '+g.perMonth) + gp(g.premiumPlanText) + '<ul>' + ['advancedAnalytics','clientIntelligence','taxAssistant','allStylesUnlocked','noAds'].map(k=>'<li>'+tr(k)+'</li>').join('') + '<li>'+escape(plan.premium)+'</li></ul>' + growthLink('/premium',g.premiumCTA) + gp(g.pricingNote) + gh2(g.referralTitle) + gp(g.referralDetails) + growthLink('/referral',g.referralCTA) + gh2(g.beforeSubscribe) + gp(g.subscribeDisclaimer),
   '/faq': heading('publicFAQTitle') + p('publicFAQIntro') + Array.from({length:10},(_,i)=>card('publicFAQ'+(i+1)+'Q','publicFAQ'+(i+1)+'A')).join(''),
   '/resources': heading('publicResourcesTitle') + p('publicResourcesIntro') + gh2(g.calculatorTitle) + gp(g.calculatorIntro) + growthLink('/profit-calculator',g.calculatorLink) + Object.entries(guides).map(([path,guide])=>'<article>'+gh2(guide.heading)+gp(guide.description)+growthLink(path,'Read guide: '+guide.heading)+'</article>').join('') + h2('publicResourcesWhy') + p('publicResourcesWhyText'),
   '/profit-calculator': gheading(g.calculatorTitle) + gp(g.calculatorIntro) + gp(g.formula) + gp(g.disclaimer) + gp(g.calculatorPrivate) + gh2(g.calculatorNext) + gp(g.calculatorNextText) + growthLink('/app',g.freeCTA),

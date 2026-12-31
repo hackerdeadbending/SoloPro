@@ -1,5 +1,6 @@
 import {Link} from 'react-router-dom';
 import {guides,templatePath} from '../guides.js';
+import {plannerCopy} from '../planner-copy.js';
 import {useState} from 'react';
 import {growthCopy,calculateProfit,calculatorLocale} from '../growth.js';
 import Layout from '../components/Layout';
@@ -104,13 +105,14 @@ export function Features(){
 
 export function Pricing(){
   const app=useApp(); const t=createTranslator(app.language); const g=growthCopy(app.language);
+  const plan=plannerCopy(app.language);
   const free=['publicIncome','publicExpense','publicProfit','publicTax','publicClients','publicReports'];
-  const premium=['advancedAnalytics','clientIntelligence','smartClientMessages','smartBusinessAssistant','taxAssistant','allStylesUnlocked','noAds'];
+  const premium=['advancedAnalytics','clientIntelligence','taxAssistant','allStylesUnlocked','noAds'];
   return <Shell><section className="public-section">
     <div className="public-kicker">{t('publicPlans')}</div><h1>{g.pricingTitle}</h1><p>{g.pricingLead}</p>
     <div className="public-pricing-grid">
-      <article className="public-plan"><h2>{g.freeTitle}</h2><div className="public-price">$0 <small>{g.freeForever}</small></div><p>{g.freePlanText}</p><ul>{free.map(key=><li key={key}>{t(key)}</li>)}</ul><Link className="public-btn secondary" to="/app">{g.freeCTA}</Link></article>
-      <article className="public-plan premium"><h2>{g.premiumTitle}</h2><div className="public-price">$8.99 <small>USD {g.perMonth}</small></div><p>{g.premiumPlanText}</p><ul>{premium.map(key=><li key={key}>{t(key)}</li>)}</ul><p>{g.trialNote}</p><Link className="public-btn primary" to="/premium">{g.premiumCTA}</Link></article>
+      <article className="public-plan"><h2>{g.freeTitle}</h2><div className="public-price">$0 <small>{g.freeForever}</small></div><p>{g.freePlanText}</p><ul>{free.map(key=><li key={key}>{t(key)}</li>)}<li>{plan.free}</li></ul><Link className="public-btn secondary" to="/app">{g.freeCTA}</Link></article>
+      <article className="public-plan premium"><h2>{g.premiumTitle}</h2><div className="public-price">$8.99 <small>USD {g.perMonth}</small></div><p>{g.premiumPlanText}</p><ul>{premium.map(key=><li key={key}>{t(key)}</li>)}<li>{plan.premium}</li></ul><Link className="public-btn primary" to="/premium">{g.premiumCTA}</Link></article>
     </div>
     <p className="public-note">{g.pricingNote}</p>
     <aside className="public-referral"><div><h2>{g.referralTitle}</h2><p>{g.referralDetails}</p></div><Link className="public-btn secondary" to="/referral">{g.referralCTA}</Link></aside>

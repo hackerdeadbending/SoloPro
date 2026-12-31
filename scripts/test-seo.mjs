@@ -78,7 +78,7 @@ assert(!workspace.includes('rel="canonical"'));
 assert(!workspace.includes('property="og:url"'));
 assert(!workspace.includes('property="og:image"'));
 assert(workspace.includes('<div id="root"></div>'));
-for(const path of ['/app','/earnings','/clients','/tax','/referral','/smart-messages','/premium','/settings','/admin','/not-a-real-page','/features.html','/constructor']) {
+for(const path of ['/app','/earnings','/clients','/tax','/referral','/planning','/premium','/settings','/admin','/not-a-real-page','/features.html','/constructor']) {
   assert.equal(seoForPath(path).robots,'noindex,follow');
   assert.equal(seoForPath(path).canonical,null);
 }
@@ -86,8 +86,11 @@ assert.equal(seoForPath('/features/').canonical,SITE_ORIGIN+'/features');
 assert.equal(seoForPath('/FEATURES').canonical,SITE_ORIGIN+'/features');
 // A finite allowlist keeps existing deep links while making unknown URLs
 // unmatched at the hosting layer (Vercel returns its actual 404 status).
-const appRoutes = ['/app','/earnings','/clients','/tax','/referral','/smart-messages','/premium','/settings','/admin'];
+const appRoutes = ['/app','/earnings','/clients','/tax','/referral','/planning','/premium','/settings','/admin'];
 assert.equal(config.trailingSlash, false);
+assert(config.redirects.some(r=>r.source==='/smart-messages'&&r.destination==='/planning'&&r.permanent));
+assert(!pricing.toLowerCase().includes('smart messages'));
+assert(pricing.includes('Monthly plan &amp; income goal')&&pricing.includes('Scenario forecasts &amp; CSV export'));
 assert.deepEqual(config.rewrites.map(rule=>rule.source).sort(),[...expected,...appRoutes].sort());
 for(const path of appRoutes) assert(config.rewrites.some(rule=>rule.source===path && rule.destination==='/workspace.html'));
 assert(config.rewrites.every(rule=>!/[()*+?]/.test(rule.source)));
@@ -99,9 +102,9 @@ const routeFor = url => {
   return config.rewrites.find(rule=>rule.source===path)?.destination;
 };
 // Query strings and fragments are not route selectors. These are current
-// referral, Supabase recovery, Stripe and Smart Messages return links.
+// referral, Supabase recovery, Stripe checkout return links.
 for(const url of ['/?ref=synthetic','/#type=recovery&access_token=synthetic','/#access_token=synthetic&type=signup']) assert.equal(routeFor(url),'/index.html');
-for(const url of ['/premium?checkout=success&session_id=synthetic','/premium/?checkout=cancelled','/smart-messages?smartMessage=synthetic','/app/','/CLIENTS']) assert.equal(routeFor(url),'/workspace.html');
+for(const url of ['/premium?checkout=success&session_id=synthetic','/premium/?checkout=cancelled','/planning','/app/','/CLIENTS']) assert.equal(routeFor(url),'/workspace.html');
 assert.equal(routeFor('/features/'),'/features.html');
 for(const path of ['/seo-check-nonexistent-20261228','/clients/missing','/constructor','/features/else','/api/telegram','/api/stripe-webhook','/src/main.jsx','/@vite/client','/assets/synthetic.js','/robots.txt','/sitemap.xml','/google69b85c451b4ab7e3.html','/404.html']) assert.equal(routeFor(path),undefined,path+' has no SPA rewrite');
 const notFound=await read('dist/404.html');

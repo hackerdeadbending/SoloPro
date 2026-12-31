@@ -13,7 +13,7 @@ export const publicPages = {
   },
   '/pricing': {
     title: 'Free & Premium Plans | SoloPro',
-    description: 'Compare SoloPro Free and Premium, see the monthly USD reference price, client tools, Smart Messages trial and referral rewards.'
+    description: 'Compare SoloPro Free and Premium, see the monthly USD reference price, client tools, scenario forecasts, CSV export and referral rewards.'
   },
   '/faq': {
     title: 'Frequently Asked Questions | SoloPro',
