@@ -21,6 +21,10 @@
       "destination": "/resources.html"
     },
     {
+      "source": "/profit-calculator",
+      "destination": "/profit-calculator.html"
+    },
+    {
       "source": "/about",
       "destination": "/about.html"
     },

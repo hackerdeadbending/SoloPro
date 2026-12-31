@@ -27,6 +27,15 @@ export default function PageMetadata() {
     setTag('meta[property="og:title"]','meta',{property:'og:title'},'content',title);
     setTag('meta[property="og:description"]','meta',{property:'og:description'},'content',description);
     setTag('meta[property="og:url"]','meta',{property:'og:url'},'content',canonical);
+    const socialImage=canonical?'https://solopro.vercel.app/social/solopro-card.png':null;
+    setTag('meta[property="og:image"]','meta',{property:'og:image'},'content',socialImage);
+    setTag('meta[property="og:image:width"]','meta',{property:'og:image:width'},'content',canonical?'1200':null);
+    setTag('meta[property="og:image:height"]','meta',{property:'og:image:height'},'content',canonical?'630':null);
+    setTag('meta[property="og:image:alt"]','meta',{property:'og:image:alt'},'content',canonical?'SoloPro — track freelance income, expenses and profit':null);
+    setTag('meta[name="twitter:card"]','meta',{name:'twitter:card'},'content',canonical?'summary_large_image':null);
+    setTag('meta[name="twitter:title"]','meta',{name:'twitter:title'},'content',canonical?title:null);
+    setTag('meta[name="twitter:description"]','meta',{name:'twitter:description'},'content',canonical?description:null);
+    setTag('meta[name="twitter:image"]','meta',{name:'twitter:image'},'content',socialImage);
     setTag('link[rel="canonical"]','link',{rel:'canonical'},'href',canonical);
   },[pathname]);
   return null;

@@ -20,7 +20,7 @@ import SmartMessages from './pages/SmartMessages';
 import Terms from './pages/Terms';
 import Privacy from './pages/Privacy';
 import Cookies from './pages/Cookies';
-import {PublicHome,Features,Pricing,FAQ,About,Contact,Resources} from './pages/PublicSite';
+import {PublicHome,Features,Pricing,FAQ,About,Contact,Resources,ProfitCalculator} from './pages/PublicSite';
 import PasswordRecovery from './components/PasswordRecovery';
 import AchievementToasts from './components/AchievementToasts';
 function isPasswordRecovery(){const hash=String(window.location.hash||'').replace(/^#/,'');const params=new URLSearchParams(hash);return params.get('type')==='recovery'&&Boolean(params.get('access_token'));}
@@ -33,5 +33,6 @@ export default function App(){return <><PasswordRecovery/><AchievementToasts/><R
 <Route path="/about" element={<About/>}/>
 <Route path="/contact" element={<Contact/>}/>
 <Route path="/resources" element={<Resources/>}/>
+<Route path="/profit-calculator" element={<ProfitCalculator/>}/>
 <Route path="*" element={<Layout><AppRoutes/></Layout>}/>
 </Routes></>}

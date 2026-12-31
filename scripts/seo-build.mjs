@@ -4,10 +4,12 @@ import {readFile, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {publicPages, seoForPath} from '../src/seo.js';
 import {createTranslator} from '../src/i18n.js';
+import {growthCopy} from '../src/growth.js';
 
 const output = resolve(process.argv[2] || 'dist');
 const original = await readFile(join(output, 'index.html'), 'utf8');
 const t = createTranslator('English');
+const g = growthCopy('English');
 const escape = text => String(text).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const tr = key => escape(t(key));
 const p = key => '<p>' + tr(key) + '</p>';
@@ -16,18 +18,23 @@ const heading = key => '<h1>' + tr(key) + '</h1>';
 const card = (title, body) => '<article><h3>' + tr(title) + '</h3>' + p(body) + '</article>';
 const features = ['Income','Expense','Profit','Tax','Clients','Reports'].map(key => card('public'+key, 'public'+key+'Text')).join('');
 const link = (path, text) => '<a href="' + path + '">' + tr(text) + '</a>';
-const nav = '<nav aria-label="Public pages">' + [['/','backToSoloPro'],['/features','publicFeatures'],['/pricing','publicPricing'],['/faq','publicFAQ'],['/resources','publicResources'],['/about','publicAbout'],['/contact','publicContact'],['/privacy','publicPrivacy'],['/terms','publicTerms'],['/cookies','publicCookies'],['/app','publicTry']].map(([path,key]) => link(path,key)).join(' · ') + '</nav>';
+const growthLink = (path,text) => '<a href="' + path + '">' + escape(text) + '</a>';
+const gp = text => '<p>' + escape(text) + '</p>';
+const gh2 = text => '<h2>' + escape(text) + '</h2>';
+const gheading = text => '<h1>' + escape(text) + '</h1>';
+const nav = '<nav aria-label="Public pages">' + [['/','backToSoloPro'],['/features','publicFeatures'],['/pricing','publicPricing'],['/faq','publicFAQ'],['/resources','publicResources'],['/about','publicAbout'],['/contact','publicContact'],['/privacy','publicPrivacy'],['/terms','publicTerms'],['/cookies','publicCookies'],['/app','publicTry']].map(([path,key]) => link(path,key)) .join(' · ') + ' · ' + growthLink('/profit-calculator',g.calculator) + '</nav>';
 
 // This visible first-paint content is generated from the same translation
 // strings already shown by the corresponding public React page. Everyone
 // receives it (no user-agent detection). The existing React createRoot
 // replaces it normally, including signed-in users and localized visitors.
 const initialContent = {
-  '/': heading('publicHero') + p('publicHeroText') + h2('publicEverything') + p('publicEveryday') + features + h2('publicBuilt') + p('publicBuilt1') + p('publicBuilt2') + p('publicDisclaimer'),
+  '/': heading('publicHero') + p('publicHeroText') + gp(g.noAccount) + gh2(g.exampleLabel) + gp(g.example + ': ' + g.revenue + ' $3,000; ' + g.expenses + ' $650; ' + g.profitBefore + ' $2,350.') + gp(g.formula) + growthLink('/profit-calculator',g.calculatorLink) + h2('publicEverything') + p('publicEveryday') + features + h2('publicBuilt') + p('publicBuilt1') + p('publicBuilt2') + p('publicDisclaimer'),
   '/features': heading('publicFeatureHero') + p('publicFeatureIntro') + features + h2('publicWorkflow') + p('publicWorkflowText') + p('publicWorkflowEnd'),
-  '/pricing': heading('publicPlansHero') + p('publicPlansIntro') + ['Free','Premium','Referral'].map(key => card('public'+key, 'public'+key+'Text')).join('') + h2('publicBeforeSubscribe') + p('publicBeforeSubscribeText'),
+  '/pricing': heading('publicPlansHero') + gp(g.pricingLead) + gh2(t('publicFree') + ' — $0') + p('publicFreeText') + '<ul>' + ['publicIncome','publicExpense','publicProfit','publicTax','publicClients','publicReports'].map(k=>'<li>'+tr(k)+'</li>').join('') + '</ul>' + growthLink('/app',g.freeCTA) + gh2(t('publicPremium')+' — $8.99 USD '+g.perMonth) + p('publicPremiumText') + '<ul>' + ['advancedAnalytics','clientIntelligence','smartClientMessages','smartBusinessAssistant','taxAssistant','allStylesUnlocked','noAds'].map(k=>'<li>'+tr(k)+'</li>').join('') + '</ul>' + gp(g.trialNote) + growthLink('/premium',g.premiumCTA) + gp(g.pricingNote) + gh2(g.referralTitle) + gp(g.referralDetails) + growthLink('/referral',g.referralCTA) + h2('publicBeforeSubscribe') + p('publicBeforeSubscribeText'),
   '/faq': heading('publicFAQTitle') + p('publicFAQIntro') + Array.from({length:10},(_,i)=>card('publicFAQ'+(i+1)+'Q','publicFAQ'+(i+1)+'A')).join(''),
-  '/resources': heading('publicResourcesTitle') + p('publicResourcesIntro') + Array.from({length:4},(_,i)=>card('publicArticle'+(i+1),'publicArticle'+(i+1)+'Text')).join('') + h2('publicResourcesWhy') + p('publicResourcesWhyText'),
+  '/resources': heading('publicResourcesTitle') + p('publicResourcesIntro') + gh2(g.calculatorTitle) + gp(g.calculatorIntro) + growthLink('/profit-calculator',g.calculatorLink) + Array.from({length:4},(_,i)=>card('publicArticle'+(i+1),'publicArticle'+(i+1)+'Text')).join('') + h2('publicResourcesWhy') + p('publicResourcesWhyText'),
+  '/profit-calculator': gheading(g.calculatorTitle) + gp(g.calculatorIntro) + gp(g.formula) + gp(g.disclaimer) + gp(g.calculatorPrivate) + gh2(g.calculatorNext) + gp(g.calculatorNextText) + growthLink('/app',g.freeCTA),
   '/about': heading('publicAboutTitle') + p('publicAboutText1') + p('publicAboutText2') + h2('publicAboutWhat') + p('publicAboutText3'),
   '/contact': heading('publicContactTitle') + p('publicContactText1') + p('publicContactText2')
 };
@@ -44,6 +51,11 @@ function htmlForPath(path) {
   html = replaceOne(html, /<meta property="og:description" content="[^"]*"\s*\/?>/, '<meta property="og:description" content="'+escape(seo.description)+'">');
   html = replaceOne(html, /<meta name="robots" content="[^"]*"\s*\/?>/, '<meta name="robots" content="'+seo.robots+'">');
   html = replaceOne(html, /<link rel="canonical" href="[^"]*"\s*\/?>/, seo.canonical ? '<link rel="canonical" href="'+seo.canonical+'"><meta property="og:url" content="'+seo.canonical+'">' : '');
+  if (seo.canonical) {
+    const image = 'https://solopro.vercel.app/social/solopro-card.png';
+    const social = '<meta property="og:image" content="'+image+'"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="SoloPro — track freelance income, expenses and profit"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+escape(seo.title)+'"><meta name="twitter:description" content="'+escape(seo.description)+'"><meta name="twitter:image" content="'+image+'">';
+    html = replaceOne(html, /<\/head>/, social+'</head>');
+  }
   if(path !== '/') html = html.replace(/<script[^>]*id="website-identity"[^>]*>[\s\S]*?<\/script>/, '');
   if (Object.hasOwn(initialContent,path)) {
     const body = '<div id="root"><div class="seo-initial" style="max-width:980px;margin:0 auto;padding:24px;color:#f5f7fb;background:#121214;line-height:1.55;font-family:system-ui,sans-serif"><header><strong>SoloPro</strong>' + nav + '</header><main>' + initialContent[path] + '</main></div></div>';
