@@ -3,6 +3,7 @@ import {readFile,access} from 'node:fs/promises';
 import {publicPages,seoForPath,SITE_ORIGIN} from '../src/seo.js';
 import {createTranslator} from '../src/i18n.js';
 import {growthCopy,calculateProfit} from '../src/growth.js';
+import {guides,templatePath} from '../src/guides.js';
 const t=createTranslator('English');
 const read = file=>readFile(file,'utf8');
 const config=JSON.parse(await read('vercel.json'));
@@ -41,6 +42,17 @@ const calculator=await read('dist/profit-calculator.html');
 assert(calculator.includes('<h1>'+growthCopy('English').calculatorTitle+'</h1>'));
 assert(home.includes('href="/profit-calculator"'));
 assert((await read('dist/resources.html')).includes('href="/profit-calculator"'));
+const resources=await read('dist/resources.html');
+for(const [path,guide] of Object.entries(guides)){
+  const html=await read('dist'+path+'.html');
+  assert(html.includes('<h1>'+guide.heading+'</h1>'));
+  assert(resources.includes('href="'+path+'"'));
+  assert(html.includes('href="/app"'));
+  for(const section of guide.sections) assert(html.includes('<h2>'+section.heading+'</h2>'));
+  for(const other of Object.keys(guides).filter(url=>url!==path)) assert(html.includes('href="'+other+'"'));
+  if(guide.download) assert(html.includes('href="'+templatePath+'" download'));
+}
+assert.equal(await read('dist'+templatePath),'Date,Type,Client or vendor,Description,Category,Amount,Currency,Payment status,Reference\n');
 const pricing=await read('dist/pricing.html');
 for(const term of ['$0','$8.99','href="/premium"','href="/app"','7 genuinely new users']) assert(pricing.includes(term));
 const social=await readFile('dist/social/solopro-card.png');
@@ -102,4 +114,4 @@ assert(notFound.includes('href="/app"'));
 for(const file of ['robots.txt','sitemap.xml','google69b85c451b4ab7e3.html','ads.txt','favicon.svg','icons.svg','404.html']) {
   assert.equal(await read('dist/'+file),await read('public/'+file),file+' unchanged');
 }
-console.log('PASS: 11 distinct titles/descriptions/canonicals, public first-paint headings, calculator and social previews, noindex workspace, all known routes & callback URLs mapped, unknown and API/static paths unmatched, custom 404, preserved sitemap/verification.');
+console.log('PASS: '+expected.length+' distinct titles/descriptions/canonicals, public first-paint headings, calculator, three guides, CSV template and social previews, noindex workspace, all known routes & callback URLs mapped, unknown and API/static paths unmatched, custom 404, preserved sitemap/verification.');

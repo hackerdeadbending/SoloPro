@@ -1,4 +1,5 @@
 import {Link} from 'react-router-dom';
+import {guides,templatePath} from '../guides.js';
 import {useState} from 'react';
 import {growthCopy,calculateProfit,calculatorLocale} from '../growth.js';
 import Layout from '../components/Layout';
@@ -8,7 +9,7 @@ import {createTranslator} from '../i18n';
 
 const featureKeys=[['publicIncome','publicIncomeText'],['publicExpense','publicExpenseText'],['publicProfit','publicProfitText'],['publicTax','publicTaxText'],['publicClients','publicClientsText'],['publicReports','publicReportsText']];
 const faqKeys=Array.from({length:10},(_,i)=>[`publicFAQ${i+1}Q`,`publicFAQ${i+1}A`]);
-const articleKeys=Array.from({length:4},(_,i)=>[`publicArticle${i+1}`,`publicArticle${i+1}Text`]);
+
 
 function usePublicT(){const app=useApp();return createTranslator(app.language)}
 
@@ -157,5 +158,16 @@ export function Contact(){
 }
 
 export function Resources(){
-  const app=useApp(); const t=createTranslator(app.language); const g=growthCopy(app.language); return <Shell><section className="public-section"><div className="public-kicker">{t('publicResourcesKicker')}</div><h1>{t('publicResourcesTitle')}</h1><p>{t('publicResourcesIntro')}</p><aside className="public-resource-tool"><div><h2>{g.calculatorTitle}</h2><p>{g.calculatorIntro}</p></div><Link className="public-btn primary" to="/profit-calculator">{g.calculatorLink}</Link></aside><div className="public-grid">{articleKeys.map(([h,p])=><article className="public-card" key={h}><h3>{t(h)}</h3><p>{t(p)}</p></article>)}</div><div className="public-prose"><h2>{t('publicResourcesWhy')}</h2><p>{t('publicResourcesWhyText')}</p></div></section></Shell>
+  const app=useApp(); const t=createTranslator(app.language); const g=growthCopy(app.language); return <Shell><section className="public-section"><div className="public-kicker">{t('publicResourcesKicker')}</div><h1>{t('publicResourcesTitle')}</h1><p>{t('publicResourcesIntro')}</p><aside className="public-resource-tool"><div><h2>{g.calculatorTitle}</h2><p>{g.calculatorIntro}</p></div><Link className="public-btn primary" to="/profit-calculator">{g.calculatorLink}</Link></aside><div className="public-grid">{Object.entries(guides).map(([path,guide])=><article className="public-card" lang="en" key={path}><h3>{guide.heading}</h3><p>{guide.description}</p><Link className="public-btn secondary" style={{marginTop:16}} to={path}>Read guide</Link></article>)}</div><div className="public-prose"><h2>{t('publicResourcesWhy')}</h2><p>{t('publicResourcesWhyText')}</p></div></section></Shell>
+}
+export function GuidePage({path}){
+  const app=useApp();const g=growthCopy(app.language);const t=createTranslator(app.language);const guide=guides[path];
+  return <Shell><section className="public-section public-prose" lang="en">
+    <Link className="public-btn secondary" to="/resources">{t('publicResources')}</Link>
+    <h1>{guide.heading}</h1><p>{guide.intro}</p>
+    {guide.download && <a className="public-btn primary" href={templatePath} download>Download free CSV</a>}
+    {guide.sections.map(section=><article key={section.heading}><h2>{section.heading}</h2>{section.text && <p>{section.text}</p>}{section.items && <ul>{section.items.map(item=><li key={item}>{item}</li>)}</ul>}</article>)}
+    <div className="public-actions" style={{justifyContent:'flex-start'}}><Link className="public-btn primary" to="/app">{g.freeCTA}</Link><Link className="public-btn secondary" to="/profit-calculator">{g.calculatorLink}</Link></div>
+    <h2>More free resources</h2><ul>{Object.entries(guides).filter(([url])=>url!==path).map(([url,item])=><li key={url}><Link style={{color:'#aebeff'}} to={url}>{item.heading}</Link></li>)}</ul>
+  </section></Shell>
 }

@@ -23,7 +23,7 @@ import SmartMessages from './pages/SmartMessages';
 import Terms from './pages/Terms';
 import Privacy from './pages/Privacy';
 import Cookies from './pages/Cookies';
-import {PublicHome,Features,Pricing,FAQ,About,Contact,Resources,ProfitCalculator} from './pages/PublicSite';
+import {PublicHome,Features,Pricing,FAQ,About,Contact,Resources,ProfitCalculator,GuidePage} from './pages/PublicSite';
 import PasswordRecovery from './components/PasswordRecovery';
 import AchievementToasts from './components/AchievementToasts';
 function RouteLoading(){const app=useApp();const t=createTranslator(app.language);return <div className="page" role="status" aria-live="polite">{t('pleaseWait')}</div>}
@@ -38,5 +38,8 @@ export default function App(){return <><PasswordRecovery/><AchievementToasts/><R
 <Route path="/contact" element={<Contact/>}/>
 <Route path="/resources" element={<Resources/>}/>
 <Route path="/profit-calculator" element={<ProfitCalculator/>}/>
+<Route path="/freelance-expense-tracker-template" element={<GuidePage path="/freelance-expense-tracker-template"/>}/>
+<Route path="/monthly-freelance-finance-checklist" element={<GuidePage path="/monthly-freelance-finance-checklist"/>}/>
+<Route path="/revenue-vs-profit" element={<GuidePage path="/revenue-vs-profit"/>}/>
 <Route path="*" element={<Layout><Suspense fallback={<RouteLoading/>}><AppRoutes/></Suspense></Layout>}/>
 </Routes></>}

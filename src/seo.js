@@ -1,3 +1,4 @@
+import {guides} from './guides.js';
 // Canonical public paths are shared by the build and client-side navigation.
 export const SITE_ORIGIN = 'https://solopro.vercel.app';
 
@@ -26,6 +27,7 @@ export const publicPages = {
     title: 'Free Freelance Profit Calculator | SoloPro',
     description: 'Calculate freelance profit from your income and business expenses, with an optional planning reserve. Free calculator, no account needed.'
   },
+  ...Object.fromEntries(Object.entries(guides).map(([path, guide]) => [path, {title: guide.title, description: guide.description}])),
   '/about': {
     title: 'About SoloPro | Tools for Independent Work',
     description: 'Learn why SoloPro was created and how it helps people who work independently keep their business finances organized.'

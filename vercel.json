@@ -25,6 +25,18 @@
       "destination": "/profit-calculator.html"
     },
     {
+      "source": "/freelance-expense-tracker-template",
+      "destination": "/freelance-expense-tracker-template.html"
+    },
+    {
+      "source": "/monthly-freelance-finance-checklist",
+      "destination": "/monthly-freelance-finance-checklist.html"
+    },
+    {
+      "source": "/revenue-vs-profit",
+      "destination": "/revenue-vs-profit.html"
+    },
+    {
       "source": "/about",
       "destination": "/about.html"
     },
